@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>StepwiseEnglish | Vocabulary</title>
+
+    <script src="js/theme/theme.js"></script>
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/nav/base.css">
+    <link rel="stylesheet" href="css/nav/navbar.css">
+    <link rel="stylesheet" href="css/vocabulary.css">
+</head>
+
+<body data-page="vocabulary">
+
+    <!-- 1) Navbar uchun bo'sh joy -->
+    <header id="siteNavbar"></header>
+
+    <!-- 2) Navbarni yasaydigan skript (header dan KEYIN) -->
+    <script src="js/navbar/navbar.js"></script>
+
+    <!-- 3) Shu sahifaning o'z kontenti -->
+    <main class="container">
+        
+    </main>
+
+    <!-- 4) Shu sahifaning o'z skriptlari -->
+    <!----  main. --->
+    <div class="header">
+        <h1>StepwiseEnglish Vocabulary</h1>
+        <p style="color: var(--text-muted);">Darajani tanlang va mavzular bo‘yicha so‘zlarni o‘rganing</p>
+
+        <div class="level-tabs" id="levelTabs">
+            <button class="level-btn active" data-level="A1">A1 Beginner</button>
+            <button class="level-btn" data-level="A2">A2 Elementary</button>
+            <button class="level-btn" data-level="B1">B1 Intermediate</button>
+        </div>
+        <div class="search-box">
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input type="search" id="topicSearch" placeholder="Mavzu qidirish | Search for a topic" autocomplete="off"
+                aria-label="Mavzu qidirish">
+            <button type="button" class="search-clear" id="clearSearch" aria-label="Tozalash" hidden>&times;</button>
+        </div>
+        <p class="search-info" id="searchInfo" hidden></p>
+    </div>
+
+    <!-- Mavzu kartochkalari shu yerga chiqadi -->
+    <div class="topics-grid" id="topicsGrid"></div>
+    </div>
+
+    <!-- So'zlar ro'yxati modali -->
+    <div class="modal-overlay" id="wordModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h2 id="modalTitle" style="font-size: 1.3rem;">Family — Oila</h2>
+                    <span id="modalSubtitle" style="font-size: 0.85rem; color: var(--text-muted);">A1 Daraja</span>
+                </div>
+                <button class="close-btn" id="closeModal">&times;</button>
+            </div>
+
+            <div class="modal-controls">
+                <span style="font-size: 0.85rem; color: var(--text-muted);">🔊 Talaffuz uchun tugmani bosing</span>
+                <button class="toggle-blur-btn" id="toggleBlurBtn">👁 Tarjimani yashirish</button>
+            </div>
+
+            <div class="words-list" id="wordsList"></div>
+        </div>
+    </div>
+    <script src="js/vocab/data.js"></script>
+    <script src="js/vocab/app.js"></script>
+</body>
+
+</html>
