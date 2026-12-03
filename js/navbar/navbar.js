@@ -32,7 +32,8 @@
       page: "speaking",
       label: "Speaking",
       links: [{ label: "With Friday AI", href: "speaking.html" }]
-    }
+    },
+    { page: "level",  label: "Level Test",  href: "level.html",  levels: true }
   ];
 
   const LOGO_HREF = "/index.html";

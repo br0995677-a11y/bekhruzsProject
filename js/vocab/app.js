@@ -11,7 +11,7 @@ const searchInput = document.getElementById('topicSearch');
 const clearSearchBtn = document.getElementById('clearSearch');
 const searchInfo = document.getElementById('searchInfo');
 
-let currentLevel = 'A1';
+let currentLevel = 'ALL';
 let cachedVoices = [];
 
 function loadVoices() {
@@ -53,6 +53,21 @@ function getBritishVoice() {
   }
 
   return null;
+}
+
+/* ===== Daraja tugmalari (All + har bir daraja, ichida mavzular soni) ===== */
+function renderLevelTabs() {
+  const levels = [...new Set(vocabularyData.map(t => t.level))].sort();
+  const tabs = [{ id: 'ALL', label: 'All', count: vocabularyData.length }]
+    .concat(levels.map(l => ({
+      id: l,
+      label: l,
+      count: vocabularyData.filter(t => t.level === l).length
+    })));
+
+  levelTabs.innerHTML = tabs.map(t =>
+    `<button class="level-btn${t.id === currentLevel ? ' active' : ''}" data-level="${t.id}">${t.label} <span class="level-count">${t.count}</span></button>`
+  ).join('');
 }
 
 /* ===== Qidiruv ===== */
@@ -183,11 +198,11 @@ const searchIndex = vocabularyData.map(topic => {
 function findTopics(level, query) {
   const q = normalize(query);
 
-  // Qidiruv bo'sh bo'lsa, tanlangan daraja mavzulari ko'rsatiladi
+  // Qidiruv bo'sh bo'lsa, tanlangan daraja (yoki All bo'lsa hamma) mavzulari ko'rsatiladi
   if (!q) {
     return {
       results: vocabularyData
-        .filter(t => t.level === level)
+        .filter(t => level === 'ALL' || t.level === level)
         .map(topic => ({ topic, inTitle: true })),
       terms: [],
       fuzzy: false
@@ -250,16 +265,16 @@ function renderTopics(level, query = '') {
 
   topicsGrid.innerHTML = '';
   clearSearchBtn.hidden = !isSearching;
-  searchInfo.hidden = !isSearching;
+  searchInfo.hidden = false;
 
-  if (isSearching) {
-    if (results.length === 0) {
-      searchInfo.textContent = '';
-    } else if (fuzzy) {
-      searchInfo.textContent = `“${q}” bo‘yicha aniq natija topilmadi. O‘xshash ${results.length} ta mavzu ko‘rsatilmoqda`;
-    } else {
-      searchInfo.textContent = `“${q}” bo‘yicha ${results.length} ta mavzu topildi`;
-    }
+  if (!isSearching) {
+    searchInfo.textContent = `${results.length} ta mavzu`;
+  } else if (results.length === 0) {
+    searchInfo.textContent = '';
+  } else if (fuzzy) {
+    searchInfo.textContent = `“${q}” bo‘yicha aniq natija topilmadi. O‘xshash ${results.length} ta mavzu ko‘rsatilmoqda`;
+  } else {
+    searchInfo.textContent = `“${q}” bo‘yicha ${results.length} ta mavzu topildi`;
   }
 
   if (results.length === 0) {
@@ -289,7 +304,7 @@ function renderTopics(level, query = '') {
     card.className = 'topic-card';
     card.innerHTML = `
       <div>
-        ${isSearching ? `<span class="topic-level">${topic.level}</span>` : ''}
+        ${(isSearching || level === 'ALL') ? `<span class="topic-level">${topic.level}</span>` : ''}
         <div class="topic-icon">${topic.icon}</div>
         <div class="topic-title">${highlight(topic.title, terms, fuzzy)}</div>
         <div class="topic-uz">${highlight(topic.uzTitle, terms, fuzzy)}</div>
@@ -367,13 +382,13 @@ function speakWord(text) {
 
 /* ===== Hodisalar (events) ===== */
 levelTabs.addEventListener('click', (e) => {
-  if (e.target.classList.contains('level-btn')) {
-    document.querySelectorAll('.level-btn').forEach(btn => btn.classList.remove('active'));
-    e.target.classList.add('active');
-    currentLevel = e.target.dataset.level;
-    searchInput.value = '';          // daraja almashganda qidiruv tozalanadi
-    renderTopics(currentLevel);
-  }
+  const btn = e.target.closest('.level-btn');
+  if (!btn) return;
+  levelTabs.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentLevel = btn.dataset.level;
+  searchInput.value = '';          // daraja almashganda qidiruv tozalanadi
+  renderTopics(currentLevel);
 });
 
 // Qidiruv: yozish to'xtagach ishlaydi (debounce)
@@ -423,5 +438,6 @@ wordsList.addEventListener('click', (e) => {
   if (btn) speakWord(btn.dataset.word);
 });
 
+renderLevelTabs();
 renderTopics(currentLevel);
 /*--------------------section-1-end----------------------*/

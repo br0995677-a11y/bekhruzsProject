@@ -1,249 +1,143 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="uz">
 
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>StepwiseEnglish | Reading</title>
+  <title>StepwiseEnglish | Ingliz tilini bosqichma-bosqich o'rganing</title>
+  <meta name="description"
+    content="A1 dan B2 gacha tizimli darslar, Britaniya talaffuzi va AI suhbatdosh. Mutlaqo bepul." />
 
   <script src="js/theme/theme.js"></script>
   <link rel="stylesheet" href="css/theme.css">
   <link rel="stylesheet" href="css/nav/base.css">
   <link rel="stylesheet" href="css/nav/navbar.css">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/home-uz.css">
 </head>
 
 <body data-page="index">
 
-  <!-- 1) Navbar uchun bo'sh joy -->
+  <!-- Navbar uchun joy -->
   <header id="siteNavbar"></header>
-
-  <!-- 2) Navbarni yasaydigan skript (header dan KEYIN) -->
   <script src="js/navbar/navbar.js"></script>
 
-  <!-- 3) Shu sahifaning o'z kontenti -->
-  <main class="container">
-    
-  </main>
-
-  <!-- 4) Shu sahifaning o'z skriptlari -->
-
-  <!-- Asosiy kontent -->
   <main class="home-container">
-    <!-- 1. HERO SECTION -->
-    <section class="hero">
-      <div class="hero-content anim-fade-up">
+
+    <!-- 1. HERO -->
+    <section class="hero hero-uz">
+      <div class="hero-content">
         <div class="hero-top-row">
-          <span class="badge-pill">Structured Self-Study • A1 to B2</span>
-          <div class="quick-levels" aria-label="Jump to CEFR level">
-            <a href="#featured-lessons" data-level="A1">A1</a>
-            <a href="#featured-lessons" data-level="A2">A2</a>
-            <a href="#featured-lessons" data-level="B1">B1</a>
-            <a href="#featured-lessons" data-level="B2">B2</a>
-          </div>
+          <span class="badge-pill">Mutlaqo bepul • A1 dan B2 gacha</span>
         </div>
 
         <h1 class="hero-title">
-          Build Real English Fluency <span class="highlight">Step by Step.</span>
+          Ingliz tilini quruq yodlash emas, <span class="highlight">tushunib va bosqichma-bosqich</span> o'rganing.
         </h1>
 
         <p class="hero-subtitle">
-          A calm, structured learning space with progressive grammar stages, practical vocabulary, articles, and
-          listening practice—crafted for independent learners who want clarity without clutter.
+          A1 dan B2 darajagacha bo'lgan tizimli darslar, Britaniya talaffuzi va sun'iy intellekt suhbatdoshi.
+          Qayerda bo'lishingizdan qat'i nazar, mutlaqo bepul va mustaqil o'rganing.
         </p>
 
         <div class="hero-actions">
-          <a href="#featured-lessons" class="btn btn-primary">Explore Lessons →</a>
-          <a href="#how-it-works" class="btn btn-outline">How It Works</a>
+          <a href="grammar.html?level=A1" class="btn btn-primary">Hoziroq boshlash (Bepul)</a>
+          <a href="level.html" class="btn btn-outline">Darajamni aniqlash</a>
         </div>
 
         <div class="hero-stats">
           <div class="stat-item">
-            <strong>4 CEFR Levels</strong>
-            <span>A1, A2, B1 &amp; B2</span>
+            <strong>4 daraja</strong>
+            <span>A1, A2, B1 va B2</span>
           </div>
           <div class="stat-divider"></div>
           <div class="stat-item">
-            <strong>4 Core Areas</strong>
-            <span>Grammar, Vocab, Articles, Listening</span>
+            <strong>Britaniya aksenti</strong>
+            <span>Har bir so'z va gap uchun</span>
           </div>
           <div class="stat-divider"></div>
           <div class="stat-item">
-            <strong>Self-Paced</strong>
-            <span>Learn anytime, at your speed</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Asosiy qismdagi jonli interaktiv animatsiyali dars kartochkasi -->
-      <div class="hero-visual anim-fade-up anim-delay-1">
-        <div class="preview-card floating-card">
-          <div class="preview-header">
-            <div class="tags">
-              <span class="tag tag-level">A1</span>
-              <span class="tag tag-stage">Stage 1 • Interactive</span>
-            </div>
-            <span class="live-indicator">
-              <span class="pulse-dot"></span>
-              Live Demo
-            </span>
-          </div>
-
-          <h3>Verb 'to be' in Action</h3>
-          <p class="preview-desc">
-            Tap a verb form below to test how <strong>am</strong>, <strong>is</strong>, and <strong>are</strong>
-            complete everyday sentences.
-          </p>
-
-          <div class="interactive-sentence-box" id="heroInteractiveBox">
-            <p class="sentence-line">
-              "She <span class="blank-slot" id="blankSlot">_____</span> building a web project, and we <span
-                class="blank-slot" id="blankSlotTwo">_____</span> ready to practice."
-            </p>
-
-            <div class="verb-choices" role="group" aria-label="Choose verb to be">
-              <button type="button" class="verb-btn" data-verb="is">is</button>
-              <button type="button" class="verb-btn" data-verb="are">are</button>
-              <button type="button" class="verb-btn" data-verb="am">am</button>
-            </div>
-
-            <p class="feedback-text" id="heroFeedback">
-              Tip: Select <strong>is</strong> to complete the first subject naturally.
-            </p>
-          </div>
-
-          <div class="preview-footer">
-            <span class="skill-pill">Grammar</span>
-            <span class="skill-pill">Vocabulary</span>
-            <span class="skill-pill">Listening</span>
+            <strong>Kuniga 20 daqiqa</strong>
+            <span>Boshlash uchun yetarli</span>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 2. WHY STEPWISE ENGLISH (Afzalliklar) -->
-    <section class="section features-section">
-      <div class="section-header anim-fade-up">
-        <h2>Why StepwiseEnglish?</h2>
-        <p>Practical advantages designed for steady, independent progress.</p>
+    <!-- 2. 4 TA USTUN -->
+    <section class="section features-section" id="nega-stepwise">
+      <div class="section-header">
+        <h2>Nega aynan Stepwise?</h2>
+        <p>Oddiy kurslardan farqi — to'rtta asosiy tamoyil.</p>
       </div>
 
-      <div class="features-grid">
-        <div class="feature-card anim-fade-up">
-          <div class="feature-icon">01</div>
-          <h3>Progressive Stage Ladder</h3>
-          <p>Lessons are arranged in clear stages from A1 to B2 so you master foundations before moving to complex
-            rules.</p>
+      <div class="features-grid" id="pillarsGrid"></div>
+    </section>
+
+    <!-- 3. SINAB KO'RING (MINI-DEMO) -->
+    <section class="section tryit-section" id="sinab-koring">
+      <div class="section-header">
+        <h2>Sinab ko'ring</h2>
+        <p>Ro'yxatdan o'tmasdan, 1 daqiqada: so'zni Britaniya aksentida eshiting va ma'nosini toping.</p>
+      </div>
+
+      <div class="tryit-card" id="tryItCard">
+        <div class="tryit-top">
+          <span class="tryit-progress" id="tryProgress">So'z 1 / 3</span>
+          <span class="tryit-score" id="tryScore">To'g'ri javoblar: 0</span>
         </div>
 
-        <div class="feature-card anim-fade-up anim-delay-1">
-          <div class="feature-icon">02</div>
-          <h3>Direct English Thinking</h3>
-          <p>Clear, accessible English explanations help you build natural intuition instead of relying on word-for-word
-            translation.</p>
+        <div class="tryit-word-row">
+          <button type="button" class="tryit-play" id="tryPlay" aria-label="So'zni Britaniya aksentida tinglash">
+            <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+              <path d="M5 9v6h4l5 4V5L9 9H5zm11.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z" fill="currentColor" />
+            </svg>
+          </button>
+          <div>
+            <div class="tryit-word" id="tryWord">schedule</div>
+            <div class="tryit-ipa" id="tryIpa">/ˈʃedjuːl/ • 🇬🇧 British</div>
+          </div>
         </div>
 
-        <div class="feature-card anim-fade-up anim-delay-2">
-          <div class="feature-icon">03</div>
-          <h3>Self-Paced &amp; Focused</h3>
-          <p>Study on your own schedule with zero noisy distractions—ideal for short daily sessions or deep review.</p>
+        <p class="tryit-question">Bu so'z nimani anglatadi?</p>
+        <div class="tryit-options" id="tryOptions" role="group" aria-label="Javob variantlari"></div>
+
+        <p class="tryit-feedback" id="tryFeedback" aria-live="polite">Avval tinglang, so'ng to'g'ri izohni tanlang.</p>
+
+        <div class="tryit-actions">
+          <button type="button" class="btn btn-outline" id="tryNext" hidden>Keyingi so'z</button>
+          <a href="vocabulary.html" class="btn btn-primary" id="tryCta" hidden>Ko'proq so'zlarni o'rganish</a>
         </div>
 
-        <div class="feature-card anim-fade-up anim-delay-3">
-          <div class="feature-icon">04</div>
-          <h3>Connected Skill Practice</h3>
-          <p>Combine Grammar, Vocabulary, Articles, and Listening in one unified system so knowledge sticks in real use.
-          </p>
-        </div>
+        <p class="tryit-note" id="tryNote" hidden>
+          Ovoz chiqmasa, brauzeringiz ovozli o'qishni qo'llab-quvvatlamasligi mumkin. Chrome, Edge yoki Safari'dan
+          foydalaning.
+        </p>
       </div>
     </section>
 
-    <!-- 3. HOW IT WORKS (Qanday ishlaydi?) -->
-    <section id="how-it-works" class="section steps-section">
-      <div class="section-header anim-fade-up">
-        <h2>How It Works</h2>
-        <p>Three clear steps from opening a topic to mastering it.</p>
+    <!-- 4. KIMLAR UCHUN? -->
+    <section class="section audience-section" id="kimlar-uchun">
+      <div class="section-header">
+        <h2>Kimlar uchun?</h2>
+        <p>Agar o'zingizni shu ro'yxatda ko'rsangiz, to'g'ri joydasiz.</p>
       </div>
 
-      <div class="steps-grid">
-        <div class="step-card anim-fade-up">
-          <span class="step-number">Step 01</span>
-          <h3>Choose Your Level &amp; Topic</h3>
-          <p>Start with A1 basics or filter by A2, B1, and B2 to focus on the exact grammar or vocabulary area you need.
-          </p>
-        </div>
-
-        <div class="step-card anim-fade-up anim-delay-1">
-          <span class="step-number">Step 02</span>
-          <h3>Learn &amp; Hear Examples</h3>
-          <p>Go through concise explanations, contextual examples, and audio cues that show how English works naturally.
-          </p>
-        </div>
-
-        <div class="step-card anim-fade-up anim-delay-2">
-          <span class="step-number">Step 03</span>
-          <h3>Check Your Understanding</h3>
-          <p>Apply what you just read through instant self-checks and spot weak points before moving to the next stage.
-          </p>
-        </div>
-      </div>
+      <div class="audience-grid" id="audienceGrid"></div>
     </section>
 
-    <!-- 4. FEATURED LESSONS (Darslardan namuna) -->
-    <section id="featured-lessons" class="section lessons-preview">
-      <div class="section-header-row anim-fade-up">
-        <div>
-          <h2>Featured Lessons</h2>
-          <p>Explore sample topics across levels and start right where you are.</p>
-        </div>
-        <a href="grammar.html" class="view-all-link">View full catalog →</a>
-      </div>
-
-      <div class="lessons-grid">
-        <article class="lesson-card anim-fade-up">
-          <div class="tags">
-            <span class="tag tag-level">A1</span>
-            <span class="tag tag-stage">Stage 2 • Grammar</span>
-          </div>
-          <h3>Present Simple Tense</h3>
-          <p>Talking about daily routines, habits, and general facts with clear structure and everyday examples.</p>
-          <a href="grammar.html?level=A1" class="lesson-link">Open lesson →</a>
-        </article>
-
-        <article class="lesson-card anim-fade-up anim-delay-1">
-          <div class="tags">
-            <span class="tag tag-level">A2</span>
-            <span class="tag tag-stage">Stage 2 • Grammar</span>
-          </div>
-          <h3>Past Simple vs. Past Continuous</h3>
-          <p>Distinguishing completed past events from ongoing actions happening at a specific moment in the past.</p>
-          <a href="grammar.html?level=A2" class="lesson-link">Open lesson →</a>
-        </article>
-
-        <article class="lesson-card anim-fade-up anim-delay-2">
-          <div class="tags">
-            <span class="tag tag-level">B1</span>
-            <span class="tag tag-stage">Stage 1 • Grammar</span>
-          </div>
-          <h3>Present Perfect with 'for' and 'since'</h3>
-          <p>Connecting past starting points with present duration and meaningful real-world context.</p>
-          <a href="grammar.html?level=B1" class="lesson-link">Open lesson →</a>
-        </article>
-      </div>
-    </section>
-
-    <!-- 5. GOALS & MISSION (Maqsadlar bloki) -->
-    <section class="mission-section anim-fade-up">
+    <!-- 5. TA'LIMIY MISSIYA -->
+    <section class="mission-section">
       <div class="mission-box">
-        <span class="mission-label">Our Goal</span>
-        <h2>Make Structured, High-Quality English Practice Accessible to Every Self-Learner.</h2>
+        <span class="mission-label">Bizning maqsadimiz</span>
+        <h2>Sifatli ingliz tili ta'limi — har bir xonadonga.</h2>
         <p>
-          StepwiseEnglish is built to turn scattered study habits into a clear, step-by-step path from beginner
-          confidence to upper-intermediate fluency—free, organized, and ready whenever you open the page.
+          Bizning maqsadimiz — sifatli ingliz tili ta'limini har bir xonadonga, eng chekka hududlardagi intiluvchan
+          yoshlargacha bepul yetkazish. Buning uchun faqat xohish va kuniga 20 daqiqa vaqt kifoya.
         </p>
         <div class="mission-actions">
-          <a href="grammar.html" class="btn btn-primary">Start With Grammar →</a>
-          <a href="vocabulary.html" class="btn btn-outline">Explore Vocabulary</a>
+          <a href="grammar.html?level=A1" class="btn btn-primary">Hoziroq boshlash (Bepul)</a>
+          <a href="level.html" class="btn btn-outline">Darajamni aniqlash</a>
         </div>
       </div>
     </section>

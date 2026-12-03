@@ -218,7 +218,7 @@ function initGrammar() {
       </div>
 
       <div class="g-sec g-mistake">
-        <h2>O'zbeklar ko'p qiladigan xato</h2>
+        <h2>O'rganuvchilar ko'p qiladigan xato</h2>
         <p><span class="g-wrong">${esc(topic.mistake.wrong)}</span> → <span class="g-right">${esc(topic.mistake.right)}</span></p>
         <p>${esc(topic.mistake.note)}</p>
       </div>

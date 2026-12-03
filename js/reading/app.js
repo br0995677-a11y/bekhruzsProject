@@ -1,281 +1,157 @@
-/* =====================================================================
-   READING PAGE (faqat reading.html uchun)
-   Ma'lumot: js/reading/data.js (READING_LEVELS, READING_TEXTS)
+/* StepwiseEnglish — Reading logika (data.js dan keyin ulang) */
+(function () {
+  const root = document.getElementById("reading-app");
+  const KEY = "stepwise.reading.v1";
+  let store = { read: {}, level: "ALL" };
+  try { store = Object.assign(store, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
 
-   Holatlar:
-     "O'qilmagan" (none)  — matn hali o'qilmagan, karta neytral
-     "O'qildi"   (active) — foydalanuvchi "O'qib bo'ldim" ni bosgan
+  const byLevel = (lv) => READINGS.filter((r) => r.level === lv);
+  const wordCount = (r) => r.text.join(" ").split(/\s+/).length;
+  const plain = (s) => s.replace(/\[\[|\]\]/g, "");
+  const hl = (s) => s.replace(/\[\[(.+?)\]\]/g, '<mark class="hl">$1</mark>');
 
-   Havolalar:
-     reading.html               — barcha darajalar
-     reading.html?level=A1      — A1 tanlangan holda (navbar dropdown uchun)
-     reading.html#a1-my-family  — to'g'ridan-to'g'ri matnga
-   ===================================================================== */
-document.addEventListener("DOMContentLoaded", initReading);
+  /* ---------- Ro'yxat ko'rinishi ---------- */
+  let query = "";
+  const filtered = () => READINGS.filter((r) =>
+    (store.level === "ALL" || r.level === store.level) &&
+    r.title.toLowerCase().includes(query.trim().toLowerCase()));
 
-function initReading() {
-  const app = document.getElementById("readingApp");
-  if (!app) return;
-
-  if (typeof READING_TEXTS === "undefined" || typeof READING_LEVELS === "undefined") {
-    app.innerHTML = `<p class="r-empty">Ma'lumot yuklanmadi. js/reading/data.js yo'lini tekshiring.</p>`;
-    return;
-  }
-
-  const texts = READING_TEXTS;
-  const levels = READING_LEVELS;
-  const STORAGE_KEY = "stepwise_reading_done";
-  const isReady = (t) => Array.isArray(t.text) && t.text.length > 0;
-  const wordCount = (t) => t.text.join(" ").split(/\s+/).length;
-  const minutes = (t) => Math.max(1, Math.round(wordCount(t) / 80));
-
-  const levelParam = new URLSearchParams(location.search).get("level") || "All";
-  const state = {
-    level: (levels.find((l) => l.code.toLowerCase() === levelParam.toLowerCase()) || {}).code || "All",
-    topic: "All"
-  };
-
-  /* ---------- Yordamchilar ---------- */
-  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => (
-    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]
-  ));
-  const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
-  function loadDone() {
-    try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }
-    catch (e) { return {}; }
-  }
-
-  function setDone(id, value) {
-    const done = loadDone();
-    if (value) done[id] = true; else delete done[id];
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(done)); } catch (e) {}
-  }
-
-  function setLevel(code) {
-    state.level = code;
-    try {
-      const url = new URL(location.href);
-      if (code === "All") url.searchParams.delete("level");
-      else url.searchParams.set("level", code);
-      history.replaceState(null, "", url);
-    } catch (e) {}
-  }
-
-  // Matndagi kalit so'zlarni belgilaydi (buy → buys, buying ham topiladi)
-  function highlight(html, words) {
-    if (!words || !words.length) return html;
-    const map = {};
-    words.forEach((w) => { map[w.en.toLowerCase()] = w.uz; });
-    const bases = words.map((w) => escRe(esc(w.en))).sort((a, b) => b.length - a.length).join("|");
-    const re = new RegExp(`\\b(${bases})(?:s|es|ed|ing)?\\b`, "gi");
-    return html.replace(re, (m, base) =>
-      `<mark class="r-key" title="${esc(map[base.toLowerCase()] || "")}">${m}</mark>`);
-  }
-
-  /* ---------- 1) Ro'yxat: daraja tugmalari, mavzular, kartochkalar ---------- */
-  function renderList() {
-    const tabs = [{ code: "All", count: texts.length }]
-      .concat(levels.map((l) => ({ code: l.code, count: texts.filter((t) => t.level === l.code).length })));
-
-    app.innerHTML = `
-      <header class="r-head">
+  function showList() {
+    const doneAll = READINGS.filter((r) => store.read[r.id]).length;
+    const pills = [{ id: "ALL", name: "All", n: READINGS.length }]
+      .concat(READING_LEVELS.map((l) => ({ id: l.id, name: l.name, n: byLevel(l.id).length })));
+    root.innerHTML = `
+      <header class="rd-head">
         <h1>Reading</h1>
-        <p class="r-sub">Darajangizni tanlang, mavzuga mos matnni o'qing va tugatgach "O'qib bo'ldim" ni belgilang.</p>
+        <p>Darajani tanlang va matnni oching: o'qing, so'zlarni o'rganing, topshiriqlarni bajaring.</p>
       </header>
-      <div class="r-tabs" role="group" aria-label="Daraja">
-        ${tabs.map((t) => `
-          <button type="button" class="r-tab" data-level="${t.code}" aria-pressed="${state.level === t.code}">
-            ${t.code}<span class="r-count">${t.count}</span>
-          </button>`).join("")}
+      <div class="rd-filters">
+        <div class="rd-pills" role="tablist">
+          ${pills.map((p) => `<button class="rd-pill" role="tab" aria-selected="${p.id === store.level}" data-level="${p.id}">${p.name}<em>${p.n}</em></button>`).join("")}
+        </div>
+        <input class="rd-search" id="q" type="search" placeholder="Mavzu qidirish | Search for a topic" value="${query}" aria-label="Sarlavha bo'yicha qidirish" autocomplete="off">
       </div>
-      <div class="r-chips" id="readingChips" role="group" aria-label="Mavzu"></div>
-      <p class="r-summary" id="readingSummary"></p>
-      <div class="r-progress" aria-hidden="true"><i id="readingBar"></i></div>
-      <div id="readingResults"></div>`;
+      <p class="rd-summary">${READINGS.length} matn · ${doneAll} o'qilgan</p>
+      <div class="rd-grid" id="grid"></div>`;
+    root.querySelectorAll(".rd-pill").forEach((b) => b.onclick = () => { store.level = b.dataset.level; save(); showList(); });
+    root.querySelector("#q").oninput = (e) => { query = e.target.value; drawGrid(); };
+    drawGrid();
+  }
 
-    app.querySelectorAll(".r-tab").forEach((btn) => {
-      btn.addEventListener("click", () => { setLevel(btn.dataset.level); state.topic = "All"; renderList(); });
+  function drawGrid() {
+    const list = filtered();
+    const grid = root.querySelector("#grid");
+    grid.innerHTML = list.length ? list.map((r) => `
+      <article class="rd-card ${store.read[r.id] ? "is-read" : ""}" tabindex="0" data-id="${r.id}">
+        <div class="rd-card-top"><span class="rd-level">${r.level}</span><span class="rd-badge">${store.read[r.id] ? "✓ O'qildi" : "O'qilmagan"}</span></div>
+        <h3>${r.title}</h3>
+        <p>${plain(r.text[0]).slice(0, 110)}…</p>
+        <footer>${wordCount(r)} so'z</footer>
+      </article>`).join("") : '<p class="rd-empty">Hech narsa topilmadi. Sarlavhani boshqacha yozib ko\'ring.</p>';
+    grid.querySelectorAll(".rd-card").forEach((c) => {
+      c.onclick = () => openReading(c.dataset.id);
+      c.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openReading(c.dataset.id); } };
     });
-
-    document.getElementById("readingChips").addEventListener("click", (e) => {
-      const chip = e.target.closest(".r-chip");
-      if (!chip) return;
-      state.topic = chip.dataset.topic;
-      renderChips();
-      renderResults();
-    });
-
-    document.getElementById("readingResults").addEventListener("click", (e) => {
-      const card = e.target.closest(".r-card");
-      if (card) location.hash = card.dataset.id;
-    });
-
-    renderChips();
-    renderResults();
   }
 
-  function renderChips() {
-    const scope = texts.filter((t) => state.level === "All" || t.level === state.level);
-    const topics = [...new Set(scope.map((t) => t.topic).filter(Boolean))];
-    if (state.topic !== "All" && !topics.includes(state.topic)) state.topic = "All";
+  /* ---------- Matn ko'rinishi ---------- */
+  function openReading(id) {
+    const r = READINGS.find((x) => x.id === id);
+    const list = READINGS;
+    const i = list.findIndex((x) => x.id === id);
+    const prev = list[i - 1], next = list[i + 1];
+    const isRead = !!store.read[id];
 
-    document.getElementById("readingChips").innerHTML = ["All"].concat(topics).map((tp) => `
-      <button type="button" class="r-chip" data-topic="${esc(tp)}" aria-pressed="${state.topic === tp}">
-        ${tp === "All" ? "Barcha mavzular" : esc(tp)}
-      </button>`).join("");
-  }
-
-  function cardHtml(t, n, done) {
-    const ready = isReady(t);
-    const read = ready && done[t.id];
-    const status = !ready ? "Tez orada" : read ? "✓ O'qildi" : "○ O'qilmagan";
-    const meta = ready ? `~${minutes(t)} daq · ${wordCount(t)} so'z` : "";
-    return `
-      <button type="button" class="r-card${ready ? "" : " r-soon"}${read ? " r-read" : ""}" data-id="${t.id}">
-        <span class="r-card-top">
-          <span class="r-num">${t.level} · ${String(n).padStart(2, "0")}</span>
-          <span class="r-status">${status}</span>
-        </span>
-        <span class="r-topic">${esc(t.topic || "")}</span>
-        <b>${esc(t.title)}</b>
-        <small>${esc(t.uz)}</small>
-        <span class="r-meta">${meta}</span>
-      </button>`;
-  }
-
-  function renderResults() {
-    const done = loadDone();
-    const visible = levels.filter((l) => state.level === "All" || l.code === state.level);
-    let total = 0, ready = 0, read = 0;
-
-    const sections = visible.map((l) => {
-      const all = texts.filter((t) => t.level === l.code);
-      total += all.length;
-      ready += all.filter(isReady).length;
-      read += all.filter((t) => isReady(t) && done[t.id]).length;
-
-      const list = all
-        .map((t, i) => ({ t, n: i + 1 }))
-        .filter(({ t }) => state.topic === "All" || t.topic === state.topic);
-      if (!list.length) return "";
-
-      return `
-        <section class="r-level">
-          ${state.level === "All"
-            ? `<h2 class="r-level-title">${l.code} — ${esc(l.name)}<span>${all.length} matn</span></h2>`
-            : ""}
-          <div class="r-grid">${list.map(({ t, n }) => cardHtml(t, n, done)).join("")}</div>
-        </section>`;
-    }).join("");
-
-    const level = levels.find((l) => l.code === state.level);
-    document.getElementById("readingSummary").textContent =
-      `${level ? `${level.code} — ${level.name} · ` : ""}${total} matn · ${ready} tayyor · ${read} o'qilgan`;
-    document.getElementById("readingBar").style.width = ready ? `${Math.round((read / ready) * 100)}%` : "0%";
-
-    document.getElementById("readingResults").innerHTML =
-      sections || `<p class="r-empty">Bu mavzuda matn topilmadi.</p>`;
-  }
-
-  /* ---------- 2) Bitta matn sahifasi ---------- */
-  function renderText(id) {
-    const index = texts.findIndex((t) => t.id === id);
-    const item = texts[index];
-    if (!item) { renderList(); return; }
-
-    if (state.level !== "All" && state.level !== item.level) setLevel(item.level);
-
-    const backLabel = state.level === "All" ? "Barcha matnlar" : `${state.level} matnlari`;
-    const backBtn = `<button type="button" class="r-back" id="readingBack">← ${backLabel}</button>`;
-    const goBack = () => { location.hash = ""; };
-
-    if (!isReady(item)) {
-      app.innerHTML = `${backBtn}<div class="r-sec"><h2>${esc(item.title)}</h2><p>Bu matn tez orada qo'shiladi.</p></div>`;
-      document.getElementById("readingBack").addEventListener("click", goBack);
-      return;
-    }
-
-    const sameLevel = texts.filter((t) => t.level === item.level && isReady(t));
-    const pos = sameLevel.findIndex((t) => t.id === item.id);
-    const prev = sameLevel[pos - 1];
-    const next = sameLevel[pos + 1];
-    const canSpeak = "speechSynthesis" in window;
-
-    app.innerHTML = `
-      ${backBtn}
-      <h1>${esc(item.title)}</h1>
-      <p class="r-sub">${esc(item.uz)} · ${item.level} · ${esc(item.topic || "")} · ~${minutes(item)} daq · ${wordCount(item)} so'z</p>
-
-      <article class="r-sec r-article">
-        ${canSpeak ? `<button type="button" class="r-btn r-ghost r-listen" id="readingListen">🔊 Tinglash</button>` : ""}
-        ${item.text.map((p) => `<p>${highlight(esc(p), item.words)}</p>`).join("")}
+    root.innerHTML = `<div class="rd-reader">
+      <div class="rd-top">
+        <button class="rd-link" id="back">← Ro'yxatga qaytish</button>
+        <span class="rd-count">${i + 1} / ${list.length}</span>
+      </div>
+      <article class="rd-paper">
+        <span class="rd-level">${r.level}</span>
+        <h2>${r.title}</h2>
+        <div class="rd-text">${r.text.map((p) => `<p>${hl(p)}</p>`).join("")}</div>
+        <button class="rd-btn rd-ghost" id="tr-btn" aria-expanded="false">Tarjimani ko'rsatish</button>
+        <div class="rd-trans" id="tr" hidden>${r.translation.map((p) => `<p>${p}</p>`).join("")}</div>
       </article>
 
-      ${item.words && item.words.length ? `
-      <section class="r-sec">
-        <h2>Kalit so'zlar</h2>
-        <div class="r-words">
-          ${item.words.map((w) => `<div class="r-word"><b>${esc(w.en)}</b><span>${esc(w.uz)}</span></div>`).join("")}
-        </div>
-      </section>` : ""}
-
-      <section class="r-sec r-finish">
-        <p id="readingHint"></p>
-        <button type="button" class="r-done-btn" id="readingDone" aria-pressed="false"></button>
+      <section class="rd-block">
+        <h3>Yangi so'zlar</h3>
+        <ul class="rd-vocab">${r.vocab.map(([w, uz]) => `<li><mark class="hl">${w}</mark><span>${uz}</span></li>`).join("")}</ul>
       </section>
 
-      <div class="r-nav">
-        ${prev ? `<button type="button" class="r-btn r-ghost" data-go="${prev.id}">← ${esc(prev.title)}</button>` : "<span></span>"}
-        ${next ? `<button type="button" class="r-btn" data-go="${next.id}">${esc(next.title)} →</button>` : ""}
-      </div>`;
+      <section class="rd-block">
+        <h3>Test</h3>
+        ${r.mcq.map((q, n) => `
+          <fieldset class="rd-q" data-n="${n}">
+            <legend>${n + 1}. ${q.q}</legend>
+            ${q.options.map((o, k) => `<label class="rd-opt"><input type="radio" name="q${n}" value="${k}"><span>${o}</span></label>`).join("")}
+          </fieldset>`).join("")}
+      </section>
 
-    // "O'qib bo'ldim" holati: none ⇄ active
-    const doneBtn = document.getElementById("readingDone");
-    const hint = document.getElementById("readingHint");
-    const paintDone = () => {
-      const on = !!loadDone()[item.id];
-      doneBtn.setAttribute("aria-pressed", String(on));
-      doneBtn.textContent = on ? "✓ O'qildi" : "O'qib bo'ldim";
-      hint.textContent = on
-        ? "Ajoyib! Matn o'qilgan deb belgilandi. Xohlasangiz, belgini bekor qilishingiz mumkin."
-        : "Matnni oxirigacha o'qib bo'lgach, shu tugmani bosing.";
+      <section class="rd-block">
+        <h3>Note completion</h3>
+        <p class="rd-note-title">${r.notes.title}</p>
+        <ul class="rd-notes">
+          ${r.notes.items.map((t, n) => `<li>${t.replace(/\{\{(.+?)\}\}/g, `<input class="rd-gap" data-ans="$1" data-n="${n}" autocomplete="off" aria-label="Bo'sh joy">`)}</li>`).join("")}
+        </ul>
+        <div class="rd-actions">
+          <button class="rd-btn" id="check">Javoblarni tekshirish</button>
+          <span class="rd-score" id="score" aria-live="polite"></span>
+        </div>
+      </section>
+
+      <nav class="rd-nav">
+        <button class="rd-btn rd-ghost" id="prev" ${prev ? "" : "disabled"}>← Oldingi</button>
+        <button class="rd-btn rd-read ${isRead ? "is-on" : ""}" id="read" aria-pressed="${isRead}">${isRead ? "✓ O'qildi" : "O'qildi deb belgilash"}</button>
+        <button class="rd-btn rd-ghost" id="next" ${next ? "" : "disabled"}>Keyingi →</button>
+      </nav></div>`;
+
+    window.scrollTo({ top: 0 });
+    const $ = (s) => root.querySelector(s);
+
+    $("#back").onclick = showList;
+    $("#prev").onclick = () => prev && openReading(prev.id);
+    $("#next").onclick = () => next && openReading(next.id);
+
+    $("#tr-btn").onclick = (e) => {
+      const box = $("#tr"), show = box.hidden;
+      box.hidden = !show;
+      e.target.setAttribute("aria-expanded", show);
+      e.target.textContent = show ? "Tarjimani yashirish" : "Tarjimani ko'rsatish";
     };
-    paintDone();
-    doneBtn.addEventListener("click", () => {
-      setDone(item.id, !loadDone()[item.id]);
-      paintDone();
-    });
 
-    document.getElementById("readingBack").addEventListener("click", goBack);
-    app.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => { location.hash = b.dataset.go; }));
+    $("#read").onclick = (e) => {
+      store.read[id] = !store.read[id];
+      save();
+      e.target.classList.toggle("is-on", store.read[id]);
+      e.target.setAttribute("aria-pressed", store.read[id]);
+      e.target.textContent = store.read[id] ? "✓ O'qildi" : "O'qildi deb belgilash";
+    };
 
-    // Matnni ovoz chiqarib o'qish (brauzer ovozi, sekinroq tezlikda)
-    const listenBtn = document.getElementById("readingListen");
-    if (listenBtn) {
-      const reset = () => { listenBtn.textContent = "🔊 Tinglash"; };
-      listenBtn.addEventListener("click", () => {
-        const synth = window.speechSynthesis;
-        if (synth.speaking) { synth.cancel(); reset(); return; }
-        const u = new SpeechSynthesisUtterance(item.text.join(" "));
-        u.lang = "en-US";
-        u.rate = 0.85;
-        u.onend = reset;
-        u.onerror = reset;
-        listenBtn.textContent = "⏹ To'xtatish";
-        synth.speak(u);
+    $("#check").onclick = () => {
+      let ok = 0, total = r.mcq.length + r.notes.items.length;
+      r.mcq.forEach((q, n) => {
+        const fs = root.querySelector(`.rd-q[data-n="${n}"]`);
+        fs.querySelectorAll(".rd-opt").forEach((l, k) => {
+          l.classList.remove("good", "bad");
+          if (k === q.answer) l.classList.add("good");
+          else if (l.querySelector("input").checked) l.classList.add("bad");
+        });
+        const picked = fs.querySelector("input:checked");
+        if (picked && +picked.value === q.answer) ok++;
       });
-    }
+      root.querySelectorAll(".rd-gap").forEach((g) => {
+        const val = g.value.trim().toLowerCase();
+        const good = g.dataset.ans.toLowerCase().split("|").includes(val);
+        g.classList.toggle("good", good);
+        g.classList.toggle("bad", !good);
+        if (good) ok++;
+      });
+      $("#score").textContent = `Natija: ${ok} / ${total}`;
+    };
   }
 
-  /* ---------- 3) Marshrut (#matn-id) ---------- */
-  function route() {
-    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-    const id = location.hash.slice(1);
-    if (id) renderText(id); else renderList();
-    window.scrollTo(0, 0);
-  }
-
-  window.addEventListener("hashchange", route);
-  route();
-}
+  showList();
+})();

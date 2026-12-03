@@ -1,5 +1,37 @@
 :root {
   color-scheme: light;
+  --bg-page: #F5F7FB;
+  --bg-card: #FFFFFF;
+  --bg-subtle: #ECF0F8;
+  --text-main: #1E2430;
+  --text-muted: #5B6577;
+  --accent-primary: #3F66B5;
+  --accent-hover: #335396;
+  --accent-soft: #E4EBF8;
+  --on-accent: #FFFFFF;
+  --border-color: #D9E0EC;
+  --shadow-soft: 0 10px 25px rgba(30, 36, 48, 0.08);
+  --shadow-card: 0 8px 20px rgba(30, 36, 48, 0.05);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-page: #11151D;
+  --bg-card: #181E29;
+  --bg-subtle: #212835;
+  --text-main: #E6EBF4;
+  --text-muted: #98A3B8;
+  --accent-primary: #7B9CE0;
+  --accent-hover: #97B2EA;
+  --accent-soft: #223049;
+  --on-accent: #0E1A33;
+  --border-color: #2C3546;
+  --shadow-soft: 0 10px 25px rgba(0, 0, 0, 0.45);
+  --shadow-card: 0 8px 20px rgba(0, 0, 0, 0.30);
+}
+
+/*-- :root {.  green
+  color-scheme: light;
   --bg-page: #F7F8F4;
   --bg-card: #FFFFFF;
   --bg-subtle: #EEF2EB;
@@ -8,7 +40,7 @@
   --accent-primary: #4A7C59;
   --accent-hover: #3B6347;
   --accent-soft: #E6EFE9;
-  --on-accent: #FFFFFF;          /* tugma ustidagi matn */
+  --on-accent: #FFFFFF; 
   --border-color: #DCE2DD;
   --shadow-soft: 0 10px 25px rgba(34, 39, 37, 0.08);
   --shadow-card: 0 8px 20px rgba(34, 39, 37, 0.05);
@@ -27,10 +59,10 @@
   --bg-subtle: #232D28;
   --text-main: #E7EDE8;
   --text-muted: #9AA8A0;
-  --accent-primary: #6FB083;     /* qorong'ida kontrast uchun ochroq */
+  --accent-primary: #6FB083;     
   --accent-hover: #88C69A;
   --accent-soft: #243529;
-  --on-accent: #0F1F16;          /* ochroq tugmada to'q matn */
+  --on-accent: #0F1F16; 
   --border-color: #2E3A34;
   --shadow-soft: 0 10px 25px rgba(0, 0, 0, 0.45);
   --shadow-card: 0 8px 20px rgba(0, 0, 0, 0.30);
@@ -40,8 +72,7 @@
   --error: #F0907F;
   --error-soft: #3A2420;
   --error-border: #5A332C;
-}
-
+} --*/
 .theme-toggle {
   background: var(--bg-card);
   color: var(--text-main);
@@ -53,6 +84,7 @@
   font-size: 1rem;
   line-height: 1;
 }
+
 .theme-toggle:hover {
   border-color: var(--accent-primary);
   background: var(--accent-soft);

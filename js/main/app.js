@@ -1,4 +1,4 @@
-/* ================= FILTER & RENDER LOGIC (Catalog Pages) ================= */
+/* ================= KATALOG SAHIFALARI: FILTR VA RENDER (o'zgarmagan) ================= */
 function initLevelFilter() {
   const pageType = document.body.dataset.page;
   const filterButtons = document.querySelectorAll(".filter-btn");
@@ -16,9 +16,7 @@ function initLevelFilter() {
 
   function renderCards(level) {
     const filtered =
-      level === "all"
-        ? items
-        : items.filter((item) => item.level.toLowerCase() === level);
+      level === "all" ? items : items.filter((item) => item.level.toLowerCase() === level);
 
     if (resultsCount) {
       const label = level === "all" ? "All levels" : level.toUpperCase();
@@ -26,11 +24,7 @@ function initLevelFilter() {
     }
 
     if (filtered.length === 0) {
-      cardsGrid.innerHTML = `
-        <div class="empty-state">
-          No items added for ${level.toUpperCase()} yet.
-        </div>
-      `;
+      cardsGrid.innerHTML = `<div class="empty-state">No items added for ${level.toUpperCase()} yet.</div>`;
       return;
     }
 
@@ -47,29 +41,22 @@ function initLevelFilter() {
             <p>${item.description}</p>
           </div>
           <a href="${item.url}" class="card-link">Open lesson →</a>
-        </article>
-      `
+        </article>`
       )
       .join("");
   }
 
   function applyFilter(level, updateUrl = true) {
-    const normalized = validLevels.includes(level.toLowerCase())
-      ? level.toLowerCase()
-      : "all";
+    const normalized = validLevels.includes(level.toLowerCase()) ? level.toLowerCase() : "all";
 
     filterButtons.forEach((btn) => {
-      const isMatch = btn.dataset.level.toLowerCase() === normalized;
-      btn.classList.toggle("active", isMatch);
+      btn.classList.toggle("active", btn.dataset.level.toLowerCase() === normalized);
     });
 
     if (updateUrl) {
       const url = new URL(window.location);
-      if (normalized === "all") {
-        url.searchParams.delete("level");
-      } else {
-        url.searchParams.set("level", normalized.toUpperCase());
-      }
+      if (normalized === "all") url.searchParams.delete("level");
+      else url.searchParams.set("level", normalized.toUpperCase());
       window.history.replaceState({}, "", url);
     }
 
@@ -77,92 +64,148 @@ function initLevelFilter() {
   }
 
   filterButtons.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      applyFilter(btn.dataset.level, true);
-    });
+    btn.addEventListener("click", () => applyFilter(btn.dataset.level, true));
   });
 
   applyFilter(initialLevel, false);
 }
 
-/* ================= HOME PAGE: HERO INTERACTIVE DEMO ================= */
-function initHeroInteractiveDemo() {
-  const buttons = document.querySelectorAll(".verb-btn");
-  const blankFirst = document.getElementById("blankSlot");
-  const blankSecond = document.getElementById("blankSlotTwo");
-  const feedback = document.getElementById("heroFeedback");
+/* ================= BOSH SAHIFA: 4 USTUN VA AUDITORIYA ================= */
+function initHomeCards() {
+  const pillars = document.getElementById("pillarsGrid");
+  const audience = document.getElementById("audienceGrid");
 
-  if (
-    !buttons.length ||
-    !blankFirst ||
-    !blankSecond ||
-    !feedback ||
-    typeof HERO_INTERACTIVE_DEMO === "undefined"
-  ) {
-    return;
+  if (pillars && typeof HOME_PILLARS !== "undefined") {
+    pillars.innerHTML = HOME_PILLARS.map(
+      (p) => `<div class="pillar-card"><h3>${p.title}</h3><p>${p.text}</p></div>`
+    ).join("");
   }
 
-  const demo = HERO_INTERACTIVE_DEMO;
+  if (audience && typeof HOME_AUDIENCE !== "undefined") {
+    audience.innerHTML = HOME_AUDIENCE.map(
+      (a) => `<div class="audience-card"><h3>${a.title}</h3><p>${a.text}</p></div>`
+    ).join("");
+  }
+}
 
-  buttons.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const chosen = btn.dataset.verb;
+/* ================= BOSH SAHIFA: "SINAB KO'RING" MINI-DEMO ================= */
+function initTryIt() {
+  const card = document.getElementById("tryItCard");
+  if (!card || typeof TRY_IT_WORDS === "undefined") return;
 
-      buttons.forEach((b) => b.classList.remove("is-selected", "is-wrong"));
-      blankFirst.classList.remove("filled-correct", "filled-wrong", "pop-in");
-      blankSecond.classList.remove("filled-correct");
-      void blankFirst.offsetWidth; // Animatsiyani qayta ishga tushirish
+  const els = {
+    progress: document.getElementById("tryProgress"),
+    score: document.getElementById("tryScore"),
+    word: document.getElementById("tryWord"),
+    ipa: document.getElementById("tryIpa"),
+    play: document.getElementById("tryPlay"),
+    options: document.getElementById("tryOptions"),
+    feedback: document.getElementById("tryFeedback"),
+    next: document.getElementById("tryNext"),
+    cta: document.getElementById("tryCta"),
+    note: document.getElementById("tryNote")
+  };
 
-      if (chosen === demo.correctFirstVerb) {
-        btn.classList.add("is-selected");
-        blankFirst.textContent = demo.correctFirstVerb;
-        blankFirst.classList.add("filled-correct", "pop-in");
+  const total = TRY_IT_WORDS.length;
+  let index = 0;
+  let score = 0;
+  let wrongThisRound = false;
+  let britishVoice = null;
+  const synth = "speechSynthesis" in window ? window.speechSynthesis : null;
 
-        blankSecond.textContent = demo.correctSecondVerb;
-        blankSecond.classList.add("filled-correct");
+  function pickVoice() {
+    if (!synth) return;
+    const voices = synth.getVoices();
+    britishVoice =
+      voices.find((v) => v.lang.replace("_", "-").toLowerCase() === "en-gb") ||
+      voices.find((v) => v.lang.toLowerCase().startsWith("en-gb")) ||
+      null;
+  }
 
-        feedback.innerHTML = demo.successFeedback;
-        feedback.className = "feedback-text is-success";
-      } else {
-        btn.classList.add("is-wrong");
-        blankFirst.textContent = chosen;
-        blankFirst.classList.add("filled-wrong", "pop-in");
-        blankSecond.textContent = "_____";
+  if (synth) {
+    pickVoice();
+    synth.addEventListener?.("voiceschanged", pickVoice);
+  } else {
+    els.note.hidden = false;
+  }
 
-        feedback.innerHTML = demo.warningTemplate(chosen);
-        feedback.className = "feedback-text is-warning";
-      }
+  function speak() {
+    if (!synth) {
+      els.note.hidden = false;
+      return;
+    }
+    synth.cancel();
+    const utter = new SpeechSynthesisUtterance(TRY_IT_WORDS[index].word);
+    utter.lang = "en-GB";
+    if (britishVoice) utter.voice = britishVoice;
+    utter.rate = 0.85;
+    utter.onstart = () => els.play.classList.add("is-playing");
+    utter.onend = utter.onerror = () => els.play.classList.remove("is-playing");
+    synth.speak(utter);
+  }
+
+  function renderWord() {
+    const item = TRY_IT_WORDS[index];
+    wrongThisRound = false;
+
+    els.progress.textContent = `So'z ${index + 1} / ${total}`;
+    els.score.textContent = `To'g'ri javoblar: ${score}`;
+    els.word.textContent = item.word;
+    els.ipa.textContent = `${item.ipa} • 🇬🇧 British`;
+    els.feedback.textContent = TRY_IT_TEXT.start;
+    els.feedback.className = "tryit-feedback";
+    els.next.hidden = true;
+    els.cta.hidden = true;
+
+    els.options.innerHTML = "";
+    item.options.forEach((text, i) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tryit-option";
+      btn.textContent = text;
+      btn.addEventListener("click", () => choose(btn, i));
+      els.options.appendChild(btn);
     });
+  }
+
+  function choose(btn, i) {
+    const item = TRY_IT_WORDS[index];
+
+    if (i === item.correct) {
+      btn.classList.add("is-correct");
+      els.options.querySelectorAll("button").forEach((b) => (b.disabled = true));
+      if (!wrongThisRound) score += 1;
+      els.score.textContent = `To'g'ri javoblar: ${score}`;
+      els.feedback.innerHTML = TRY_IT_TEXT.success(item.explain);
+      els.feedback.className = "tryit-feedback is-success";
+
+      if (index < total - 1) {
+        els.next.hidden = false;
+      } else {
+        els.feedback.innerHTML += `<br>${TRY_IT_TEXT.finish(score, total)}`;
+        els.cta.hidden = false;
+      }
+    } else {
+      wrongThisRound = true;
+      btn.classList.add("is-wrong");
+      btn.disabled = true;
+      els.feedback.textContent = TRY_IT_TEXT.warning;
+      els.feedback.className = "tryit-feedback is-warning";
+    }
+  }
+
+  els.play.addEventListener("click", speak);
+  els.next.addEventListener("click", () => {
+    index += 1;
+    renderWord();
   });
+
+  renderWord();
 }
 
-/* ================= HOME PAGE: DYNAMIC FEATURED LESSONS ================= */
-function initHomeFeaturedLessons() {
-  const featuredContainer = document.querySelector(".lessons-grid");
-  if (!featuredContainer || typeof SITE_DATA === "undefined") return;
-
-  // Har bir bo'limdan bittadan sara dars olib ko'rsatamiz
-  const featuredItems = [
-    SITE_DATA.grammar?.[1],     // A1 Present Simple
-    SITE_DATA.vocabulary?.[1],  // A2 Transport & Travel
-    SITE_DATA.grammar?.[3]      // B1 Present Perfect
-  ].filter(Boolean);
-
-  if (!featuredItems.length) return;
-
-  featuredContainer.innerHTML = featuredItems
-    .map(
-      (item, index) => `
-      <article class="lesson-card anim-fade-up ${index > 0 ? `anim-delay-${index}` : ""}">
-        <div class="tags">
-          <span class="tag tag-level">${item.level}</span>
-          <span class="tag tag-stage">${item.stage}</span>
-        </div>
-        <h3>${item.title}</h3>
-        <p>${item.description}</p>
-        <a href="${item.url}" class="lesson-link">Open lesson →</a>
-      </article>
-    `
-    )
-    .join("");
-}
+/* ================= ISHGA TUSHIRISH ================= */
+document.addEventListener("DOMContentLoaded", () => {
+  initLevelFilter();
+  initHomeCards();
+  initTryIt();
+});
