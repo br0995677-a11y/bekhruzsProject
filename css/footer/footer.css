@@ -1,0 +1,363 @@
+/* =========================================================
+   Stepwise English — footer.css
+   Tokenlar navbar bilan umumiy. Agar navbar.css / global
+   stilingizda :root o'zgaruvchilari allaqachon bor bo'lsa,
+   quyidagi "TOKENS" blokini o'chirib tashlang.
+   ========================================================= */
+
+/* ---------- TOKENS ---------- */
+:root {
+    color-scheme: light;
+    --bg-page: #F5F7FB;
+    --bg-card: #FFFFFF;
+    --bg-subtle: #ECF0F8;
+    --text-main: #1E2430;
+    --text-muted: #5B6577;
+    --accent-primary: #3F66B5;
+    --accent-hover: #335396;
+    --accent-soft: #E4EBF8;
+    --on-accent: #FFFFFF;
+    --border-color: #D9E0EC;
+    --shadow-soft: 0 10px 25px rgba(30, 36, 48, 0.08);
+    --shadow-card: 0 8px 20px rgba(30, 36, 48, 0.05);
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg-page: #11151D;
+    --bg-card: #181E29;
+    --bg-subtle: #212835;
+    --text-main: #E6EBF4;
+    --text-muted: #98A3B8;
+    --accent-primary: #7B9CE0;
+    --accent-hover: #97B2EA;
+    --accent-soft: #223049;
+    --on-accent: #0E1A33;
+    --border-color: #2C3546;
+    --shadow-soft: 0 10px 25px rgba(0, 0, 0, 0.45);
+    --shadow-card: 0 8px 20px rgba(0, 0, 0, 0.30);
+}
+
+/* ---------- FOOTER ---------- */
+.sw-footer {
+    margin-top: 4rem;
+    background: var(--bg-card);
+    color: var(--text-main);
+    border-top: 1px solid var(--border-color);
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+
+.sw-footer *,
+.sw-footer *::before,
+.sw-footer *::after {
+    box-sizing: border-box;
+}
+
+.sw-footer__inner {
+    width: min(100% - 2rem, 72rem);
+    margin-inline: auto;
+    padding-block: 3rem 2rem;
+    display: grid;
+    gap: 2.5rem 2rem;
+    grid-template-columns: 1fr;
+    /* telefon: 1 ustun */
+}
+
+/* Planshet: 2 ustun, brend butun qatorni egallaydi */
+@media (min-width: 640px) {
+    .sw-footer__inner {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .sw-footer__col--brand {
+        grid-column: 1 / -1;
+    }
+}
+
+/* Desktop: 3 mantiqiy ustun */
+@media (min-width: 1024px) {
+    .sw-footer__inner {
+        grid-template-columns: 1.4fr 1fr 1fr;
+        gap: 2.5rem 3rem;
+    }
+
+    .sw-footer__col--brand {
+        grid-column: auto;
+    }
+}
+
+/* ---------- Brend ustuni ---------- */
+.sw-footer__logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--text-main);
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+}
+
+.sw-footer__logo-mark {
+    display: inline-grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.6rem;
+    background: var(--accent-primary);
+    color: var(--on-accent);
+}
+
+.sw-footer__logo-mark svg {
+    width: 1.3rem;
+    height: 1.3rem;
+}
+
+.sw-footer__mission {
+    margin: 0.9rem 0 0;
+    max-width: 34rem;
+    color: var(--text-muted);
+}
+
+.sw-footer__voice {
+    margin-top: 1.5rem;
+    padding: 1rem 1.1rem;
+    max-width: 34rem;
+    background: var(--accent-soft);
+    border: 1px solid var(--border-color);
+    border-radius: 0.9rem;
+}
+
+.sw-footer__voice-title {
+    margin: 0 0 0.4rem;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+.sw-footer__voice p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+.sw-footer__voice p+p {
+    margin-top: 0.5rem;
+}
+
+.sw-footer__voice strong {
+    color: var(--text-main);
+    font-weight: 650;
+}
+
+/* ---------- Ustun sarlavhalari va ro'yxatlar ---------- */
+.sw-footer__heading {
+    margin: 0 0 0.9rem;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+.sw-footer__subheading {
+    margin: 1.4rem 0 0.6rem;
+    font-size: 0.85rem;
+    font-weight: 650;
+    color: var(--text-muted);
+}
+
+.sw-footer__heading+.sw-footer__subheading,
+.sw-footer__col>.sw-footer__subheading:first-child {
+    margin-top: 0;
+}
+
+.sw-footer__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.15rem;
+}
+
+.sw-footer__link {
+    display: inline-block;
+    padding: 0.3rem 0;
+    color: var(--text-main);
+    text-decoration: none;
+    border-radius: 0.3rem;
+    transition: color 0.15s ease;
+}
+
+.sw-footer__link:hover {
+    color: var(--accent-hover);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+.sw-footer__link[aria-current="page"] {
+    color: var(--accent-primary);
+    font-weight: 700;
+}
+
+.sw-footer__link-desc {
+    display: block;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    font-weight: 400;
+}
+
+/* Darajalar — chip ko'rinishida */
+.sw-footer__levels {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.sw-footer__level {
+    display: inline-block;
+    min-width: 3.25rem;
+    padding: 0.4rem 0.8rem;
+    text-align: center;
+    font-weight: 700;
+    color: var(--accent-primary);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    text-decoration: none;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.sw-footer__level:hover {
+    background: var(--accent-primary);
+    border-color: var(--accent-primary);
+    color: var(--on-accent);
+}
+
+.sw-footer__level[aria-current="page"] {
+    background: var(--accent-primary);
+    border-color: var(--accent-primary);
+    color: var(--on-accent);
+}
+
+/* ---------- Tasodifiy bo'lim ---------- */
+.sw-footer__random {
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px dashed var(--border-color);
+}
+
+.sw-footer__random-result {
+    margin: 0.6rem 0 0;
+    min-height: 1.6em;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+.sw-footer__random-result a {
+    color: var(--accent-primary);
+    font-weight: 650;
+}
+
+.sw-footer__random-result a:hover {
+    color: var(--accent-hover);
+}
+
+/* ---------- Tugmalar ---------- */
+.sw-footer__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 1rem;
+    font: inherit;
+    font-weight: 650;
+    color: var(--on-accent);
+    background: var(--accent-primary);
+    border: 0;
+    border-radius: 0.7rem;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.sw-footer__btn:hover {
+    background: var(--accent-hover);
+}
+
+.sw-footer__btn--ghost {
+    color: var(--accent-primary);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-color);
+}
+
+.sw-footer__btn--ghost:hover {
+    color: var(--on-accent);
+    background: var(--accent-primary);
+    border-color: var(--accent-primary);
+}
+
+.sw-footer__btn svg {
+    width: 1rem;
+    height: 1rem;
+    flex: none;
+}
+
+/* ---------- Pastki qator ---------- */
+.sw-footer__bar {
+    background: var(--bg-subtle);
+    border-top: 1px solid var(--border-color);
+}
+
+.sw-footer__bar-inner {
+    width: min(100% - 2rem, 72rem);
+    margin-inline: auto;
+    padding-block: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+}
+
+.sw-footer__bar-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+}
+
+.sw-footer__bar a:not(.sw-footer__btn) {
+    color: var(--text-muted);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+.sw-footer__bar a:not(.sw-footer__btn):hover {
+    color: var(--accent-hover);
+}
+
+/* ---------- Fokus va harakat ---------- */
+.sw-footer a:focus-visible,
+.sw-footer button:focus-visible {
+    outline: 3px solid var(--accent-primary);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sw-footer * {
+        transition: none !important;
+    }
+}
+
+@media print {
+
+    .sw-footer__random,
+    .sw-footer__btn {
+        display: none;
+    }
+}

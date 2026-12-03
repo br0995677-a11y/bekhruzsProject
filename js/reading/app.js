@@ -2,10 +2,33 @@
 (function () {
   const root = document.getElementById("reading-app");
   const KEY = "stepwise.reading.v1";
-  let store = { read: {}, level: "ALL" };
-  try { store = Object.assign(store, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
 
+  /* ---------- Saqlash (faqat "o'qildi" belgilari) ---------- */
+  let store = { read: {} };
+  try { store = Object.assign(store, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { }
+  if (!store.read || typeof store.read !== "object") store.read = {};
+  const save = () => {
+    try { localStorage.setItem(KEY, JSON.stringify({ read: store.read })); } catch (e) { }
+  };
+
+  /* ---------- Daraja: URL'dan olinadi (reading.html?level=A1) ---------- */
+  function levelFromUrl() {
+    const lv = (new URLSearchParams(location.search).get("level") || "").toUpperCase();
+    const found = READING_LEVELS.find((l) => String(l.id).toUpperCase() === lv);
+    return found ? found.id : "ALL";
+  }
+  let level = levelFromUrl();
+
+  function syncUrl() {
+    try {
+      const u = new URL(location.href);
+      if (level === "ALL") u.searchParams.delete("level");
+      else u.searchParams.set("level", level);
+      history.replaceState(null, "", u);
+    } catch (e) { }
+  }
+
+  /* ---------- Yordamchi funksiyalar ---------- */
   const byLevel = (lv) => READINGS.filter((r) => r.level === lv);
   const wordCount = (r) => r.text.join(" ").split(/\s+/).length;
   const plain = (s) => s.replace(/\[\[|\]\]/g, "");
@@ -14,13 +37,14 @@
   /* ---------- Ro'yxat ko'rinishi ---------- */
   let query = "";
   const filtered = () => READINGS.filter((r) =>
-    (store.level === "ALL" || r.level === store.level) &&
+    (level === "ALL" || r.level === level) &&
     r.title.toLowerCase().includes(query.trim().toLowerCase()));
 
   function showList() {
     const doneAll = READINGS.filter((r) => store.read[r.id]).length;
     const pills = [{ id: "ALL", name: "All", n: READINGS.length }]
       .concat(READING_LEVELS.map((l) => ({ id: l.id, name: l.name, n: byLevel(l.id).length })));
+
     root.innerHTML = `
       <header class="rd-head">
         <h1>Reading</h1>
@@ -28,13 +52,20 @@
       </header>
       <div class="rd-filters">
         <div class="rd-pills" role="tablist">
-          ${pills.map((p) => `<button class="rd-pill" role="tab" aria-selected="${p.id === store.level}" data-level="${p.id}">${p.name}<em>${p.n}</em></button>`).join("")}
+          ${pills.map((p) => `<button class="rd-pill" role="tab" aria-selected="${p.id === level}" data-level="${p.id}">${p.name}<em>${p.n}</em></button>`).join("")}
         </div>
         <input class="rd-search" id="q" type="search" placeholder="Mavzu qidirish | Search for a topic" value="${query}" aria-label="Sarlavha bo'yicha qidirish" autocomplete="off">
       </div>
       <p class="rd-summary">${READINGS.length} matn · ${doneAll} o'qilgan</p>
       <div class="rd-grid" id="grid"></div>`;
-    root.querySelectorAll(".rd-pill").forEach((b) => b.onclick = () => { store.level = b.dataset.level; save(); showList(); });
+
+    root.querySelectorAll(".rd-pill").forEach((b) => {
+      b.onclick = () => {
+        level = b.dataset.level;
+        syncUrl();
+        showList();
+      };
+    });
     root.querySelector("#q").oninput = (e) => { query = e.target.value; drawGrid(); };
     drawGrid();
   }
@@ -49,9 +80,12 @@
         <p>${plain(r.text[0]).slice(0, 110)}…</p>
         <footer>${wordCount(r)} so'z</footer>
       </article>`).join("") : '<p class="rd-empty">Hech narsa topilmadi. Sarlavhani boshqacha yozib ko\'ring.</p>';
+
     grid.querySelectorAll(".rd-card").forEach((c) => {
       c.onclick = () => openReading(c.dataset.id);
-      c.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openReading(c.dataset.id); } };
+      c.onkeydown = (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openReading(c.dataset.id); }
+      };
     });
   }
 
@@ -131,7 +165,9 @@
     };
 
     $("#check").onclick = () => {
-      let ok = 0, total = r.mcq.length + r.notes.items.length;
+      let ok = 0;
+      const total = r.mcq.length + r.notes.items.length;
+
       r.mcq.forEach((q, n) => {
         const fs = root.querySelector(`.rd-q[data-n="${n}"]`);
         fs.querySelectorAll(".rd-opt").forEach((l, k) => {
@@ -142,6 +178,7 @@
         const picked = fs.querySelector("input:checked");
         if (picked && +picked.value === q.answer) ok++;
       });
+
       root.querySelectorAll(".rd-gap").forEach((g) => {
         const val = g.value.trim().toLowerCase();
         const good = g.dataset.ans.toLowerCase().split("|").includes(val);
@@ -149,6 +186,7 @@
         g.classList.toggle("bad", !good);
         if (good) ok++;
       });
+
       $("#score").textContent = `Natija: ${ok} / ${total}`;
     };
   }

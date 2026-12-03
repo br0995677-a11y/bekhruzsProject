@@ -11,7 +11,26 @@ const searchInput = document.getElementById('topicSearch');
 const clearSearchBtn = document.getElementById('clearSearch');
 const searchInfo = document.getElementById('searchInfo');
 
-let currentLevel = 'ALL';
+/* ===== Daraja: URL'dan olinadi (vocabulary.html?level=A1) ===== */
+function levelFromUrl() {
+  const lv = (new URLSearchParams(location.search).get('level') || '').toUpperCase();
+  const exists = vocabularyData.some(t => String(t.level).toUpperCase() === lv);
+  if (!exists) return 'ALL';
+  // data.js dagi aynan shu yozilishdagi qiymatni qaytaramiz (masalan "A1")
+  return vocabularyData.find(t => String(t.level).toUpperCase() === lv).level;
+}
+
+// Tanlangan darajani manzil satriga yozadi (sahifa yangilansa ham saqlanadi)
+function syncUrl() {
+  try {
+    const u = new URL(location.href);
+    if (currentLevel === 'ALL') u.searchParams.delete('level');
+    else u.searchParams.set('level', currentLevel);
+    history.replaceState(null, '', u);
+  } catch (e) { }
+}
+
+let currentLevel = levelFromUrl();
 let cachedVoices = [];
 
 function loadVoices() {
@@ -387,6 +406,7 @@ levelTabs.addEventListener('click', (e) => {
   levelTabs.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   currentLevel = btn.dataset.level;
+  syncUrl();                       // tanlangan daraja URL'ga yoziladi
   searchInput.value = '';          // daraja almashganda qidiruv tozalanadi
   renderTopics(currentLevel);
 });
