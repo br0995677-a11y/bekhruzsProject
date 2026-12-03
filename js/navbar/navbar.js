@@ -36,7 +36,7 @@
     { page: "level",  label: "Level Test",  href: "level.html",  levels: true }
   ];
 
-  const LOGO_HREF = "/index.html";
+  const LOGO_HREF = "index.html";
 
   function buildLinks(item) {
     const links = item.levels

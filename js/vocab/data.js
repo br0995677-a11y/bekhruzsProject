@@ -1512,7 +1512,6 @@ const vocabularyData = [
       { en: "sore throat", uz: "tomoq og'rig'i / tomoq achishishi" },
       { en: "feel sick", uz: "ko'ngli aynimoq yoki o'zini yomon his qilmoq" },
       { en: "stomach ache", uz: "oshqozon / qorin og'rig'i" },
-      { en: "sore throat", uz: "tomoq og'rig'i" },
       { en: "cough", uz: "yo'tal / yo'talmoq" },
       { en: "sneeze", uz: "aksirmoq / aksirish" },
       { en: "cold", uz: "shamollash" },
