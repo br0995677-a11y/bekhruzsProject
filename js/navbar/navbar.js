@@ -1,14 +1,18 @@
 /* =====================================================================
    SHARED NAVBAR (barcha sahifalar uchun bitta fayl)
 
-   Ishlatish (har bir sahifada):
+   Fayl joyi: js/navbar/navbar.js
+
+   Ishlatish (ildizdagi har bir HTML sahifada):
      <body data-page="reading">
        <header id="siteNavbar" class="navbar"></header>
-       <script src="/js/shared/navbar.js"></script>
+       <script src="js/navbar/navbar.js"></script>
 
-   - data-page qiymati menyudagi mos bandni "joriy sahifa" qilib belgilaydi.
+   - data-page qiymati menyudagi mos bandni "joriy sahifa" qiladi.
    - Skript <header id="siteNavbar"> dan KEYIN, defer'siz turishi kerak,
      shunda theme.js tugmani (#themeToggle) DOMContentLoaded da topa oladi.
+   - Barcha havolalar NISBIY (boshida "/" yo'q), shuning uchun
+     GitHub Pages'da (username.github.io/repo-nomi/) ham ishlaydi.
 
    Menyuga o'zgartirish kiritish uchun faqat NAV_ITEMS ni tahrirlang.
    ===================================================================== */
@@ -33,9 +37,10 @@
       label: "Speaking",
       links: [{ label: "With Friday AI", href: "speaking.html" }]
     },
-    { page: "level",  label: "Level Test",  href: "level.html",  levels: true }
+    { page: "level", label: "Level Test", href: "level.html", levels: true }
   ];
 
+  // Nisbiy yo'l: boshida "/" yo'q
   const LOGO_HREF = "index.html";
 
   function buildLinks(item) {
@@ -47,7 +52,7 @@
       : item.links;
 
     return links
-      .map((l) => `<li><a href="/${l.href}" class="dropdown-link">${l.label}</a></li>`)
+      .map((l) => `<li><a href="${l.href}" class="dropdown-link">${l.label}</a></li>`)
       .join("");
   }
 
